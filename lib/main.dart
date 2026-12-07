@@ -44,9 +44,9 @@ class TravelDiaryApp extends StatelessWidget {
         stream: AuthService().authStateChanges,
         initialData: AuthService().currentUser,
         builder: (context, snapshot) {
-          // Chưa đăng nhập -> đưa thẳng vào màn hình Đăng ký
+          // Chưa đăng nhập -> đưa thẳng vào màn hình Đăng nhập
           if (snapshot.data == null) {
-            return const RegisterScreen();
+            return const LoginScreen();
           }
           return const MainNavigationScreen();
         },
