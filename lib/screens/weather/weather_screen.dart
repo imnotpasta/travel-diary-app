@@ -51,7 +51,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         tripTitle: 'Hành trình khám phá $_currentQuery',
         destination: _currentQuery,
         budget: 5000000.0,
-        travelerEmail: 'traveler@vietnam.com',
+        travelerEmail: AuthService().currentUser?.email ?? 'user@traveldiary.com',
       );
       if (!mounted) return;
       showDialog(

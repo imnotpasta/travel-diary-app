@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../main_navigation_screen.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -46,7 +47,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             backgroundColor: Colors.teal,
           ),
         );
-        Navigator.popUntil(context, (route) => route.isFirst);
+        if (Navigator.canPop(context)) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'models/user_model.dart';
 import 'providers/theme_provider.dart';
 import 'providers/trip_provider.dart';
+import 'services/auth_service.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
@@ -12,6 +14,7 @@ import 'utils/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AuthService().init();
 
   runApp(
     MultiProvider(
@@ -37,7 +40,17 @@ class TravelDiaryApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
-      home: const MainNavigationScreen(),
+      home: StreamBuilder<AppUser?>(
+        stream: AuthService().authStateChanges,
+        initialData: AuthService().currentUser,
+        builder: (context, snapshot) {
+          // Chưa đăng nhập -> đưa thẳng vào màn hình Đăng ký
+          if (snapshot.data == null) {
+            return const RegisterScreen();
+          }
+          return const MainNavigationScreen();
+        },
+      ),
       // Bổ sung Named Routes đáp ứng chuẩn: Navigator.push & Navigator.pushNamed
       routes: {
         '/login': (context) => const LoginScreen(),

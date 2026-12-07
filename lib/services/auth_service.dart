@@ -9,9 +9,7 @@ import '../models/user_model.dart';
 class AuthService {
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
-  AuthService._internal() {
-    _initCurrentUser();
-  }
+  AuthService._internal();
 
   static final String _firebaseApiKey = utf8.decode(
       base64Decode('QUl6YVN5QnpBZlptb2dBTGtfTE90U2lQcTlHMU9IWUYxcEFPeGtz'));
@@ -41,25 +39,18 @@ class AuthService {
     );
   }
 
-  Future<void> _initCurrentUser() async {
+  Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userJson = prefs.getString(_userKey);
       if (userJson != null) {
         _currentUser = AppUser.fromMap(jsonDecode(userJson));
       } else {
-        final savedDemo = await _fetchUserProfile('traveller_demo_99', 'traveler@vietnam.com');
-        _currentUser = savedDemo ??
-            _buildDefaultUser(
-              'traveller_demo_99',
-              'traveler@vietnam.com',
-              name: 'Nguyễn Văn Du Khách',
-              city: 'Đà Nẵng',
-            );
-        await _saveUserProfile(_currentUser!);
+        _currentUser = null;
       }
       _authStateController.add(_currentUser);
     } catch (_) {
+      _currentUser = null;
       _authStateController.add(null);
     }
   }
@@ -94,22 +85,6 @@ class AuthService {
     final cleanEmail = email.trim();
     if (password.length < 6) {
       throw Exception('Mật khẩu phải có ít nhất 6 ký tự!');
-    }
-
-    // Tài khoản demo nhanh
-    if (cleanEmail.toLowerCase() == 'traveler@vietnam.com' &&
-        (password == '123456' || password == 'password123')) {
-      final savedDemo = await _fetchUserProfile('traveller_demo_99', cleanEmail);
-      _currentUser = savedDemo ??
-          _buildDefaultUser(
-            'traveller_demo_99',
-            cleanEmail,
-            name: 'Nguyễn Văn Du Khách',
-            city: 'Đà Nẵng',
-          );
-      await _saveUserProfile(_currentUser!);
-      _authStateController.add(_currentUser);
-      return _currentUser!;
     }
 
     String uid = 'user_${cleanEmail.hashCode.abs()}';

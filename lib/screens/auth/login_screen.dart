@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../main_navigation_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,8 +12,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController(text: 'traveler@vietnam.com');
-  final _passwordCtrl = TextEditingController(text: '123456');
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
   final _authService = AuthService();
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -37,7 +38,14 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Đăng nhập Firebase Auth thành công!'), backgroundColor: Colors.teal),
         );
-        Navigator.pop(context);
+        if (Navigator.canPop(context)) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -109,27 +117,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (val == null || val.length < 6) return 'Mật khẩu tối thiểu 6 ký tự';
                     return null;
                   },
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.teal.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.teal.withValues(alpha: 0.3)),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.info_outline, size: 20, color: Colors.teal),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Tài khoản trải nghiệm mẫu:\nEmail: traveler@vietnam.com | MK: 123456',
-                          style: TextStyle(fontSize: 12, color: Colors.teal),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 24),
 
