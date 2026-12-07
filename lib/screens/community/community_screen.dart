@@ -15,16 +15,14 @@ class CommunityScreen extends StatefulWidget {
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  final RealtimeDbService _realtimeDbService = RealtimeDbService();
-  final AuthService _authService = AuthService();
+  final _realtimeDb = RealtimeDbService();
+  final _auth = AuthService();
 
   void _showCreatePostDialog() {
-    final titleController = TextEditingController();
-    final destinationController = TextEditingController();
-    final contentController = TextEditingController();
-    final imageUrlController = TextEditingController(
-      text: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
-    );
+    final titleCtrl = TextEditingController();
+    final destCtrl = TextEditingController();
+    final contentCtrl = TextEditingController();
+    String imagePath = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80';
 
     showDialog(
       context: context,
@@ -34,76 +32,47 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Tiêu đề bài viết',
-                  hintText: 'Ví dụ: Chiều hoàng hôn lãng mạn tại Phú Quốc',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: destinationController,
-                decoration: const InputDecoration(
-                  labelText: 'Địa điểm / Tỉnh thành',
-                  hintText: 'Ví dụ: Đảo Phú Quốc, Kiên Giang',
-                ),
-              ),
-              const SizedBox(height: 12),
+              TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Tiêu đề bài viết')),
+              const SizedBox(height: 10),
+              TextField(controller: destCtrl, decoration: const InputDecoration(labelText: 'Địa điểm / Tỉnh thành')),
+              const SizedBox(height: 10),
               ImagePickerWidget(
-                label: 'Hình ảnh chia sẻ (Chọn từ máy / Chụp)',
-                initialImage: imageUrlController.text,
+                label: 'Hình ảnh chia sẻ',
+                initialImage: imagePath,
                 convertToBase64ForCloud: true,
-                onImageSelected: (path) {
-                  imageUrlController.text = path;
-                },
+                onImageSelected: (path) => imagePath = path,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               TextField(
-                controller: contentController,
+                controller: contentCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Nội dung chia sẻ / Cảm nhận',
-                  hintText: 'Mô tả trải nghiệm, kinh nghiệm đi lại, ăn uống...',
-                ),
+                decoration: const InputDecoration(labelText: 'Nội dung chia sẻ'),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
           ElevatedButton(
             onPressed: () async {
-              if (titleController.text.trim().isEmpty || contentController.text.trim().isEmpty) return;
-
-              final currentUser = _authService.currentUser;
+              if (titleCtrl.text.trim().isEmpty || contentCtrl.text.trim().isEmpty) return;
+              final user = _auth.currentUser;
               final post = CommunityPost(
                 id: 'post_${DateTime.now().millisecondsSinceEpoch}',
-                authorId: currentUser?.uid ?? 'anon_user',
-                authorName: currentUser?.displayName ?? 'Du khách yêu biển',
-                authorAvatar: currentUser?.photoUrl ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-                title: titleController.text.trim(),
-                destination: destinationController.text.trim().isNotEmpty
-                    ? destinationController.text.trim()
-                    : 'Việt Nam',
-                content: contentController.text.trim(),
-                imageUrl: imageUrlController.text.trim(),
+                authorId: user?.uid ?? 'anon_user',
+                authorName: user?.displayName ?? 'Du khách',
+                authorAvatar: user?.photoUrl ?? '',
+                title: titleCtrl.text.trim(),
+                destination: destCtrl.text.trim().isEmpty ? 'Việt Nam' : destCtrl.text.trim(),
+                content: contentCtrl.text.trim(),
+                imageUrl: imagePath.trim(),
                 createdAt: DateTime.now(),
               );
-
-              await _realtimeDbService.addPost(post);
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-              }
+              await _realtimeDb.addPost(post);
+              if (ctx.mounted) Navigator.pop(ctx);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Đã phát sóng bài viết lên Firebase Realtime Stream thành công!'),
-                    backgroundColor: Colors.teal,
-                  ),
+                  const SnackBar(content: Text('Đã đăng bài lên Firebase Realtime!'), backgroundColor: Colors.teal),
                 );
               }
             },
@@ -118,52 +87,28 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: StreamBuilder<List<CommunityPost>>(
-        // Tiêu chí chấm điểm Đề tài 10:
-        // "Đồng bộ dữ liệu thời gian thực mượt mà bằng StreamBuilder (async*/yield)"
-        stream: _realtimeDbService.watchPostsStream(),
+        stream: _realtimeDb.watchPostsStream(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.teal),
-            );
+            return const Center(child: CircularProgressIndicator(color: Colors.teal));
           }
-
           if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Lỗi kết nối Realtime Database: ${snapshot.error}',
-                style: const TextStyle(color: Colors.red),
-              ),
-            );
+            return Center(child: Text('Lỗi: ${snapshot.error}', style: const TextStyle(color: Colors.red)));
           }
-
           final posts = snapshot.data ?? [];
-
           if (posts.isEmpty) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.forum_outlined, size: 64, color: Colors.grey),
-                  const SizedBox(height: 16),
-                  const Text('Chưa có bài chia sẻ nào trong cộng đồng!'),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _showCreatePostDialog,
-                    child: const Text('Hãy là người đầu tiên chia sẻ'),
-                  ),
-                ],
+              child: ElevatedButton(
+                onPressed: _showCreatePostDialog,
+                child: const Text('Hãy là người đầu tiên chia sẻ'),
               ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.all(14),
             itemCount: posts.length,
-            itemBuilder: (context, index) {
-              final post = posts[index];
-              return _buildPostCard(context, post);
-            },
+            itemBuilder: (context, index) => _buildPostCard(context, posts[index]),
           );
         },
       ),
@@ -177,145 +122,47 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Widget _buildPostCard(BuildContext context, CommunityPost post) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 18),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      margin: const EdgeInsets.only(bottom: 16),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => PostDetailScreen(postId: post.id),
-            ),
-          );
-        },
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => PostDetailScreen(postId: post.id)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header tác giả
-            Padding(
-              padding: const EdgeInsets.all(14.0),
-              child: Row(
-                children: [
-                  ClipOval(
-                    child: SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: AppImage(
-                        imagePath: post.authorAvatar,
-                        width: 40,
-                        height: 40,
-                        fit: BoxFit.cover,
-                        errorWidget: CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Colors.teal.withValues(alpha: 0.2),
-                          child: Text(
-                            post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : 'U',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.teal),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          post.authorName,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                        ),
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on, size: 13, color: Colors.teal),
-                            const SizedBox(width: 2),
-                            Expanded(
-                              child: Text(
-                                post.destination,
-                                style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Text(
-                              ' • ${Formatters.formatDateTime(post.createdAt)}',
-                              style: const TextStyle(fontSize: 11, color: Colors.grey),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            ListTile(
+              leading: ClipOval(
+                child: AppImage(imagePath: post.authorAvatar, width: 40, height: 40, fit: BoxFit.cover),
               ),
+              title: Text(post.authorName, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('${post.destination} • ${Formatters.formatDateTime(post.createdAt)}'),
             ),
-
-            // Ảnh bài viết
             if (post.imageUrl.isNotEmpty)
-              AppImage(
-                imagePath: post.imageUrl,
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorWidget: Container(
-                  height: 140,
-                  color: Colors.teal.withValues(alpha: 0.1),
-                  child: const Center(child: Icon(Icons.landscape, color: Colors.teal)),
-                ),
-              ),
-
-            // Nội dung bài viết
+              AppImage(imagePath: post.imageUrl, height: 190, width: double.infinity, fit: BoxFit.cover),
             Padding(
-              padding: const EdgeInsets.all(14.0),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    post.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    post.content,
-                    style: const TextStyle(fontSize: 14, height: 1.4),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Nút tương tác: Like và Bình luận Realtime
+                  Text(post.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(post.content, maxLines: 3, overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () => _realtimeDbService.toggleLike(post.id),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.favorite, color: Colors.redAccent, size: 20),
-                              const SizedBox(width: 6),
-                              Text('${post.likes}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
+                      TextButton.icon(
+                        onPressed: () => _realtimeDb.toggleLike(post.id),
+                        icon: const Icon(Icons.favorite, color: Colors.redAccent, size: 20),
+                        label: Text('${post.likes}'),
                       ),
-                      const SizedBox(width: 20),
-                      Row(
-                        children: [
-                          const Icon(Icons.chat_bubble_outline, color: Colors.teal, size: 20),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${post.comments.length} bình luận',
-                            style: const TextStyle(fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.chat_bubble_outline, color: Colors.teal, size: 18),
+                      const SizedBox(width: 4),
+                      Text('${post.comments.length} bình luận'),
                       const Spacer(),
-                      const Text(
-                        'Xem chi tiết & bình luận >',
-                        style: TextStyle(fontSize: 12, color: Colors.teal, fontWeight: FontWeight.bold),
-                      ),
+                      const Text('Chi tiết >', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 ],
