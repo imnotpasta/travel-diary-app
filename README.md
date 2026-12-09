@@ -146,14 +146,14 @@ travel_diary_app/
 
 ## 📊 Bảng Tiêu chí Chấm điểm & Đối soát Kỹ thuật
 
-| Hạng mục | Tiêu chí Kỹ thuật | Trạng thái | Điểm tối đa |
+| Hạng mục | Tiêu chí Kỹ thuật | Trạng thái | Điểm |
 | :--- | :--- | :---: | :---: |
-| **1. UI/UX & Responsive** | Sử dụng `OrientationBuilder` (2 cột đứng / 3 cột ngang), `LayoutBuilder`, `MediaQuery`, `FittedBox`, hỗ trợ Dark/Light Theme. | Hoàn thành 100% | 2.0 |
-| **2. CSDL Cục bộ (Sqflite)** | Thiết kế CSDL quan hệ `trips` - `trip_memories`, khóa ngoại `CASCADE`, chọn ảnh từ Camera/Gallery, phân quyền theo user. | Hoàn thành 100% | 2.0 |
-| **3. Firebase Auth & Realtime** | Đăng ký/đăng nhập, duy trì phiên `authStateChanges()`, đồng bộ thời gian thực bằng `StreamBuilder (async*/yield)` kết nối Firebase Cloud. | Hoàn thành 100% | 2.5 |
-| **4. REST API & Bất đồng bộ** | Gửi HTTP GET thời tiết Open-Meteo & HTTP POST Firebase Auth thành công, giải mã qua `jsonDecode()`, xử lý mượt mà `FutureBuilder`. | Hoàn thành 100% | 2.0 |
-| **5. Báo cáo & Thuyết trình** | Tiểu luận kỹ thuật chi tiết (`Tieu_Luan_Nhom_2_Travel_Diary.docx`) kèm sơ đồ kiến trúc, ERD, danh sách API và ảnh chụp thực tế. | Hoàn thành 100% | 1.5 |
-| **TỔNG ĐIỂM** | | **ĐẠT XUẤT SẮC** | **10.0 / 10** |
+| **1. UI/UX & Responsive** | Sử dụng `OrientationBuilder` (2 cột đứng / 3 cột ngang), `LayoutBuilder`, `MediaQuery`, `FittedBox`, hỗ trợ Dark/Light Theme. | | |
+| **2. CSDL Cục bộ (Sqflite)** | Thiết kế CSDL quan hệ `trips` - `trip_memories`, khóa ngoại `CASCADE`, chọn ảnh từ Camera/Gallery, phân quyền theo user. | | |
+| **3. Firebase Auth & Realtime** | Đăng ký/đăng nhập, duy trì phiên `authStateChanges()`, đồng bộ thời gian thực bằng `StreamBuilder (async*/yield)` kết nối Firebase Cloud. | | |
+| **4. REST API & Bất đồng bộ** | Gửi HTTP GET thời tiết Open-Meteo & HTTP POST Firebase Auth thành công, giải mã qua `jsonDecode()`, xử lý mượt mà `FutureBuilder`. | | |
+| **5. Báo cáo & Thuyết trình** | Tiểu luận kỹ thuật chi tiết (`Tieu_Luan_Nhom_2_Travel_Diary.docx`) kèm sơ đồ kiến trúc, ERD, danh sách API và ảnh chụp thực tế. | | |
+| **TỔNG ĐIỂM** | | | |
 
 ---
 
