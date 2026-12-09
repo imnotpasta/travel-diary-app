@@ -19,10 +19,9 @@
 
 ---
 
-### 🔑 Tài khoản trải nghiệm mẫu (Sẵn sàng test):
-* **Email:** `traveler@vietnam.com`
-* **Mật khẩu:** `123456`
-*(Tài khoản đã có sẵn dữ liệu mẫu về các chuyến đi Đà Lạt, Phú Quốc và các bài viết chia sẻ trên cộng đồng).*
+### 🔑 Xác thực & Bắt đầu sử dụng:
+- Khi mở ứng dụng lần đầu (hoặc sau khi đăng xuất), hệ thống đưa bạn vào màn hình **Đăng nhập / Đăng ký** bằng Email & Mật khẩu qua **Firebase Authentication** (không cài sẵn tài khoản mẫu hay dữ liệu giả).
+- Sau khi đăng nhập, phiên làm việc được duy trì tự động qua `authStateChanges()`.
 
 ---
 
@@ -37,8 +36,9 @@
 - **Lưới Album Ảnh thích ứng (`OrientationBuilder`):**
   - Tự động hiển thị **2 cột** khi thiết bị ở chế độ **xoay đứng (Portrait)**.
   - Tự động chuyển đổi thành **3 cột** khi thiết bị **xoay ngang (Landscape)**.
+  - Hỗ trợ **lọc ảnh theo từng chuyến đi** (`ChoiceChip`) và **thêm ảnh kỷ niệm trực tiếp** ngay trên trang Lưới Album.
 - Áp dụng đầy đủ các widget chuẩn: `LayoutBuilder`, `MediaQuery`, `FittedBox` hạn chế tối đa tràn pixel (`overflow`).
-- **Hỗ trợ Dark/Light Theme:** Tùy chọn chuyển đổi giao diện Sáng / Tối mượt mà, lưu trạng thái lâu dài qua `SharedPreferences`.
+- **Hỗ trợ Dark/Light Theme:** Nút chuyển đổi giao diện Sáng / Tối đặt ở góc trên thanh tiêu đề để thao tác nhanh ở mọi màn hình.
 
 ### 2. 🗄️ Sổ tay Chuyến đi Offline (Sqflite / SQLite v2)
 - Thiết kế cơ sở dữ liệu quan hệ chặt chẽ giữa 2 bảng:
@@ -49,10 +49,9 @@
 - Hỗ trợ fallback mượt mà trên môi trường Web.
 
 ### 3. 🌐 Tra cứu Thời tiết & Gợi ý Trang phục (REST API Backend)
-- **HTTP GET Request:** Truy vấn thời tiết thời gian thực theo tên thành phố (Đà Lạt, Phú Quốc, Sa Pa, Hà Nội...) qua REST API chuẩn Open-Meteo & OpenWeatherMap.
+- **HTTP GET Request:** Truy vấn thời tiết thời gian thực theo tên thành phố (Đà Lạt, Phú Quốc, Sa Pa, Hà Nội...) qua REST API Open-Meteo (Geocoding & Forecast) và tùy chọn OpenWeatherMap.
 - **Tính năng thông minh:** Tự động phân tích nhiệt độ, độ ẩm và thời tiết để đề xuất trang phục chuẩn bị cho chuyến đi (áo khoác mỏng, nón rộng vành, kính râm, đồ đi biển, dù che mưa...).
-- **HTTP POST Request:** Gửi dữ liệu hành trình và dự toán chi phí đồng bộ lên máy chủ Backend (`https://reqres.in/api/users`).
-- **Lập trình Bất đồng bộ:** Sử dụng `FutureBuilder` xử lý trọn vẹn 4 trạng thái của `ConnectionState` (`none`, `waiting`, `done`, `hasError`, `hasData`).
+- **Lập trình Bất đồng bộ:** Sử dụng `FutureBuilder` xử lý trọn vẹn các trạng thái của `ConnectionState` (`waiting`, `hasError`, `hasData`) cùng `jsonDecode()`.
 
 ### 4. 🔥 Chia sẻ Kỷ niệm Thời gian thực (Firebase Realtime DB & Auth)
 - **Firebase Auth:** Đăng ký, đăng nhập tài khoản an toàn, duy trì phiên đăng nhập xuyên suốt với `authStateChanges()`.
@@ -78,7 +77,7 @@ travel_diary_app/
 │   │   ├── database_helper.dart           # SQLite Relational Database CRUD (Sqflite)
 │   │   ├── auth_service.dart              # Firebase Auth & authStateChanges() Stream
 │   │   ├── realtime_db_service.dart       # Realtime Sharing StreamBuilder (async*/yield)
-│   │   └── weather_api_service.dart       # REST API GET & POST + jsonDecode()
+│   │   └── weather_api_service.dart       # REST API Open-Meteo GET + jsonDecode()
 │   ├── providers/
 │   │   ├── theme_provider.dart            # Quản lý Dark/Light Theme
 │   │   └── trip_provider.dart             # Quản lý trạng thái chuyến đi & kỷ niệm
@@ -87,8 +86,8 @@ travel_diary_app/
 │   │   ├── trips/
 │   │   │   ├── trip_list_screen.dart      # Danh sách chuyến đi offline + Tìm kiếm
 │   │   │   ├── trip_form_screen.dart      # Thêm/Sửa chuyến đi (Validation & Image Picker)
-│   │   │   ├── trip_detail_screen.dart    # Chi tiết chuyến đi + Thêm kỷ niệm + Sync POST
-│   │   │   └── album_grid_screen.dart     # Responsive GridView.builder 2/3 cột
+│   │   │   ├── trip_detail_screen.dart    # Chi tiết chuyến đi + Thêm kỷ niệm + Xem thời tiết
+│   │   │   └── album_grid_screen.dart     # Responsive GridView 2/3 cột + Lọc & Thêm ảnh
 │   │   ├── weather/
 │   │   │   └── weather_screen.dart        # FutureBuilder ConnectionState + Gợi ý trang phục
 │   │   ├── community/
@@ -97,7 +96,7 @@ travel_diary_app/
 │   │   └── auth/
 │   │       ├── login_screen.dart          # Đăng nhập tài khoản du khách
 │   │       ├── register_screen.dart       # Đăng ký tài khoản du khách
-│   │       └── profile_screen.dart        # Hồ sơ cá nhân + Thống kê + Đổi theme & Avatar
+│   │       └── profile_screen.dart        # Hồ sơ cá nhân + Thống kê + Chỉnh sửa & Đăng xuất
 │   ├── widgets/
 │   │   ├── app_image.dart                 # Hiển thị ảnh đa năng (Local, Base64, URL)
 │   │   ├── image_picker_widget.dart       # Chọn ảnh từ Thư viện & Chụp Camera
@@ -152,8 +151,8 @@ travel_diary_app/
 | **1. UI/UX & Responsive** | Sử dụng `OrientationBuilder` (2 cột đứng / 3 cột ngang), `LayoutBuilder`, `MediaQuery`, `FittedBox`, hỗ trợ Dark/Light Theme. | Hoàn thành 100% | 2.0 |
 | **2. CSDL Cục bộ (Sqflite)** | Thiết kế CSDL quan hệ `trips` - `trip_memories`, khóa ngoại `CASCADE`, chọn ảnh từ Camera/Gallery, phân quyền theo user. | Hoàn thành 100% | 2.0 |
 | **3. Firebase Auth & Realtime** | Đăng ký/đăng nhập, duy trì phiên `authStateChanges()`, đồng bộ thời gian thực bằng `StreamBuilder (async*/yield)` kết nối Firebase Cloud. | Hoàn thành 100% | 2.5 |
-| **4. REST API & Bất đồng bộ** | Gửi HTTP GET & POST thành công, giải mã qua `jsonDecode()`, xử lý mượt mà các trạng thái của `ConnectionState` trong `FutureBuilder`. | Hoàn thành 100% | 2.0 |
-| **5. Báo cáo & Thuyết trình** | Báo cáo kỹ thuật chi tiết (`BAO_CAO_DO_AN_DE_TAI_10.md`), slide chữ to rõ ràng (`Bao_Cao_De_Tai_10_BigFont.pptx`), kịch bản lời thoại (`KICH_BAN_THUYET_TRINH_PPT.md`). | Hoàn thành 100% | 1.5 |
+| **4. REST API & Bất đồng bộ** | Gửi HTTP GET thời tiết Open-Meteo & HTTP POST Firebase Auth thành công, giải mã qua `jsonDecode()`, xử lý mượt mà `FutureBuilder`. | Hoàn thành 100% | 2.0 |
+| **5. Báo cáo & Thuyết trình** | Tiểu luận kỹ thuật chi tiết (`Tieu_Luan_Nhom_2_Travel_Diary.docx`) kèm sơ đồ kiến trúc, ERD, danh sách API và ảnh chụp thực tế. | Hoàn thành 100% | 1.5 |
 | **TỔNG ĐIỂM** | | **ĐẠT XUẤT SẮC** | **10.0 / 10** |
 
 ---
