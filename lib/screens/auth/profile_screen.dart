@@ -7,6 +7,8 @@ import '../../widgets/app_image.dart';
 import '../../widgets/image_picker_widget.dart';
 import 'login_screen.dart';
 
+/// Màn hình Hồ sơ Du khách, hiển thị thông tin tài khoản Firebase Auth, thống kê chuyến đi và thao tác tài khoản.
+/// Sử dụng StatefulWidget kết hợp StreamBuilder để lắng nghe thay đổi trạng thái đăng nhập theo thời gian thực.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -14,13 +16,18 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
+/// State của [ProfileScreen], quản lý dịch vụ xác thực và hộp thoại chỉnh sửa hồ sơ.
 class _ProfileScreenState extends State<ProfileScreen> {
+  // Dịch vụ xác thực Firebase Auth
   final AuthService _authService = AuthService();
 
+  /// Hiển thị hộp thoại (AlertDialog) cho phép người dùng chỉnh sửa ảnh đại diện, tên, thành phố và tiểu sử.
   void _showEditProfileDialog(AppUser user) {
+    // Khởi tạo các controller với dữ liệu hiện tại của người dùng
     final nameCtrl = TextEditingController(text: user.displayName);
     final cityCtrl = TextEditingController(text: user.homeCity);
     final bioCtrl = TextEditingController(text: user.bio);
+    // Lưu đường dẫn/chuỗi ảnh đại diện được chọn
     String selectedPhoto = user.photoUrl ?? '';
 
     showDialog(
@@ -31,6 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Widget chọn ảnh đại diện, chuyển sang Base64 để lưu trữ đồng bộ trên cloud
               ImagePickerWidget(
                 label: 'Ảnh đại diện (Avatar)',
                 initialImage: selectedPhoto,
@@ -59,7 +67,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         actions: [
+          // Nút đóng hộp thoại mà không lưu thay đổi
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
+          // Nút lưu thông tin hồ sơ mới lên AuthService và đóng hộp thoại
           ElevatedButton(
             onPressed: () async {
               await _authService.updateProfile(
@@ -77,17 +87,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// Xây dựng giao diện hồ sơ dựa trên luồng [authStateChanges] từ StreamBuilder.
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe TripProvider để lấy tổng số chuyến đi và kỷ niệm ảnh cục bộ
     final tripProvider = context.watch<TripProvider>();
 
     return Scaffold(
+      // StreamBuilder tự động cập nhật giao diện khi người dùng đăng nhập, đăng xuất hoặc cập nhật hồ sơ
       body: StreamBuilder<AppUser?>(
         // Tiêu chí Đề tài 10: duy trì phiên authStateChanges()
         stream: _authService.authStateChanges,
         builder: (context, snapshot) {
           final user = snapshot.data ?? _authService.currentUser;
 
+          // Giao diện nhắc đăng nhập khi chưa có phiên người dùng
           if (user == null) {
             return Center(
               child: Column(
@@ -97,6 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 16),
                   const Text('Bạn chưa đăng nhập tài khoản du khách'),
                   const SizedBox(height: 16),
+                  // Điều hướng tới màn hình Đăng nhập
                   ElevatedButton(
                     onPressed: () {
                       Navigator.push(
@@ -111,11 +126,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           }
 
+          // Giao diện chi tiết hồ sơ khi đã đăng nhập
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20.0),
             child: Column(
               children: [
-                // Avatar và Tên
+                // Khu vực Avatar hình tròn, Tên hiển thị, Email, Thành phố và Tiểu sử
                 ClipOval(
                   child: SizedBox(
                     width: 100,
@@ -144,6 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
+                // Nhãn hiển thị thành phố cư trú
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
@@ -173,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Thống kê du lịch
+                // Khu vực Thống kê du lịch (tổng chuyến đi & tổng kỷ niệm ảnh)
                 Row(
                   children: [
                     Expanded(
@@ -197,6 +214,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
+                // Thẻ chứa các tùy chọn: Chỉnh sửa thông tin cá nhân và Đăng xuất
                 Card(
                   child: Column(
                     children: [
@@ -230,6 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// Tạo thẻ thống kê nhỏ hiển thị biểu tượng, số liệu và nhãn mô tả.
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
     return Card(
       child: Padding(

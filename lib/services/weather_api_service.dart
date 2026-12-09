@@ -76,12 +76,14 @@ class WeatherApiService {
         }
       }
 
+      // Bước 2: Gọi Forecast REST API lấy nhiệt độ, độ ẩm, sức gió hiện tại theo tọa độ
       final weatherUrl = Uri.parse(
         'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto',
       );
 
       final response = await http.get(weatherUrl).timeout(const Duration(seconds: 10));
 
+      // Bước 3: Kiểm tra mã HTTP 200, giải mã JSON UTF-8 và chuyển sang WeatherModel
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
         return WeatherModel.fromOpenMeteoJson(resolvedName, data);
@@ -94,6 +96,7 @@ class WeatherApiService {
     }
   }
 
+  /// Dữ liệu thời tiết dự phòng trả về khi mất mạng hoặc hết timeout
   WeatherModel _generateOfflineMockWeather(String cityName) {
     return WeatherModel(
       cityName: cityName,

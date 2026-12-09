@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// Widget hiển thị trạng thái trống (Empty State) kèm biểu tượng, thông báo và nút hành động tùy chọn.
 class EmptyState extends StatelessWidget {
+  /// Biểu tượng minh họa hiển thị ở trung tâm.
   final IconData icon;
+
+  /// Tiêu đề chính mô tả trạng thái trống.
   final String title;
+
+  /// Nội dung hướng dẫn hoặc giải thích chi tiết cho người dùng.
   final String message;
+
+  /// Nhãn của nút hành động (nếu null sẽ ẩn nút).
   final String? actionText;
+
+  /// Hàm callback được gọi khi người dùng nhấn nút hành động.
   final VoidCallback? onAction;
 
+  /// Khởi tạo widget [EmptyState].
   const EmptyState({
     super.key,
     required this.icon,
@@ -24,6 +35,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Biểu tượng mờ theo màu chủ đạo của Theme hiện tại
             Icon(
               icon,
               size: 72,
@@ -46,6 +58,7 @@ class EmptyState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
+            // Chỉ hiển thị nút bấm khi có cả nhãn và callback xử lý
             if (actionText != null && onAction != null) ...[
               const SizedBox(height: 20),
               ElevatedButton.icon(

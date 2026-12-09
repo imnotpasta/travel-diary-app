@@ -3,7 +3,10 @@ import '../../models/weather_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/weather_api_service.dart';
 
+/// Màn hình Tra cứu Thời tiết theo thành phố thông qua REST API.
+/// Sử dụng StatefulWidget kết hợp FutureBuilder để quản lý từ khóa tìm kiếm và hiển thị kết quả bất đồng bộ.
 class WeatherScreen extends StatefulWidget {
+  /// Tên thành phố được truyền sẵn (ví dụ khi mở từ màn hình Chi tiết Chuyến đi).
   final String? prefilledCity;
   const WeatherScreen({super.key, this.prefilledCity});
 
@@ -11,14 +14,21 @@ class WeatherScreen extends StatefulWidget {
   State<WeatherScreen> createState() => _WeatherScreenState();
 }
 
+/// State của [WeatherScreen], quản lý TextEditingController, danh sách thành phố gợi ý và Future gọi API thời tiết.
 class _WeatherScreenState extends State<WeatherScreen> {
+  // Dịch vụ gọi REST API lấy thông tin thời tiết
   final _weatherApi = WeatherApiService();
+  // Controller quản lý ô nhập tên thành phố
   final _cityController = TextEditingController();
+  // Danh sách các điểm đến phổ biến hiển thị dạng ChoiceChip để chọn nhanh
   final _popularCities = const ['Đà Lạt', 'Phú Quốc', 'Sa Pa', 'Đà Nẵng', 'Hà Nội', 'Nha Trang', 'Hội An'];
 
+  // Future lưu kết quả gọi API để truyền vào FutureBuilder
   Future<WeatherModel>? _weatherFuture;
+  // Từ khóa thành phố hiện tại đang tra cứu
   String _currentQuery = 'Đà Lạt';
 
+  /// Khởi tạo thành phố mặc định (ưu tiên [widget.prefilledCity], sau đó đến thành phố của user) và gọi API lần đầu.
   @override
   void initState() {
     super.initState();
@@ -30,12 +40,14 @@ class _WeatherScreenState extends State<WeatherScreen> {
     _fetchWeather();
   }
 
+  /// Giải phóng bộ nhớ của TextEditingController khi màn hình bị hủy.
   @override
   void dispose() {
     _cityController.dispose();
     super.dispose();
   }
 
+  /// Kích hoạt gọi lại API thời tiết với tên thành phố hiện tại trong [_cityController].
   void _fetchWeather() {
     setState(() {
       _currentQuery = _cityController.text.trim();
@@ -43,6 +55,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     });
   }
 
+  /// Xây dựng giao diện gồm ô tìm kiếm, dãy chip thành phố gợi ý và FutureBuilder hiển thị kết quả thời tiết.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,6 +64,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Ô nhập tên thành phố cần tra cứu thời tiết
             TextField(
               controller: _cityController,
               textInputAction: TextInputAction.search,
@@ -62,6 +76,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            // Hàng chip cuộn ngang giúp chọn nhanh các thành phố du lịch phổ biến
             SizedBox(
               height: 38,
               child: ListView.separated(
@@ -84,6 +99,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
               ),
             ),
             const SizedBox(height: 18),
+            // FutureBuilder xử lý 4 trạng thái của yêu cầu REST API: chưa chạy, đang tải, lỗi và có dữ liệu
             FutureBuilder<WeatherModel>(
               future: _weatherFuture,
               builder: (context, snapshot) {
@@ -130,10 +146,12 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
+  /// Xây dựng thẻ thông tin thời tiết chính (nhiệt độ, mô tả, chỉ số phụ) và thẻ gợi ý trang phục.
   Widget _buildWeatherCard(BuildContext context, WeatherModel weather) {
     final primary = Theme.of(context).colorScheme.primary;
     return Column(
       children: [
+        // Thẻ nền gradient hiển thị nhiệt độ và các chỉ số thời tiết
         Card(
           clipBehavior: Clip.antiAlias,
           child: Container(
@@ -158,6 +176,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   ],
                 ),
                 const Divider(color: Colors.white24, height: 28),
+                // Hàng hiển thị 3 chỉ số: Cảm giác, Độ ẩm và Sức gió
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -171,6 +190,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
           ),
         ),
         const SizedBox(height: 12),
+        // Thẻ gợi ý trang phục phù hợp với thời tiết hiện tại
         Card(
           child: ListTile(
             leading: const CircleAvatar(backgroundColor: Colors.orangeAccent, child: Icon(Icons.checkroom, color: Colors.white)),
@@ -182,6 +202,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
+  /// Tạo cột hiển thị một chỉ số thời tiết nhỏ (biểu tượng, giá trị và nhãn).
   Widget _stat(String label, String value, IconData icon) => Column(
         children: [
           Icon(icon, color: Colors.white, size: 20),

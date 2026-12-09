@@ -5,7 +5,10 @@ import '../../models/trip.dart';
 import '../../providers/trip_provider.dart';
 import '../../widgets/image_picker_widget.dart';
 
+/// Màn hình Biểu mẫu Tạo mới hoặc Chỉnh sửa Chuyến đi, lưu trữ vào cơ sở dữ liệu SQLite.
+/// Sử dụng StatefulWidget để quản lý Form, các TextEditingController, ngày khởi hành và trạng thái lưu.
 class TripFormScreen extends StatefulWidget {
+  /// Chuyến đi cần chỉnh sửa (nếu null thì màn hình hoạt động ở chế độ tạo mới).
   final Trip? tripToEdit;
 
   const TripFormScreen({super.key, this.tripToEdit});
@@ -14,18 +17,24 @@ class TripFormScreen extends StatefulWidget {
   State<TripFormScreen> createState() => _TripFormScreenState();
 }
 
+/// State của [TripFormScreen], khởi tạo dữ liệu ban đầu, chọn ngày và kiểm tra hợp lệ trước khi lưu.
 class _TripFormScreenState extends State<TripFormScreen> {
+  // Khóa toàn cục của Form dùng để kiểm tra hợp lệ (validate) toàn bộ trường nhập
   final _formKey = GlobalKey<FormState>();
 
+  // Các TextEditingController quản lý dữ liệu nhập của chuyến đi
   late TextEditingController _titleController;
   late TextEditingController _destinationController;
   late TextEditingController _budgetController;
   late TextEditingController _itineraryController;
   late TextEditingController _coverImageController;
 
+  // Ngày khởi hành được chọn (mặc định là 7 ngày sau nếu tạo mới)
   late DateTime _selectedDate;
+  // Cờ đánh dấu đang lưu dữ liệu để vô hiệu hóa nút bấm
   bool _isSaving = false;
 
+  /// Khởi tạo giá trị mặc định cho các controller từ [widget.tripToEdit] nếu đang ở chế độ chỉnh sửa.
   @override
   void initState() {
     super.initState();
@@ -38,6 +47,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
     _selectedDate = t?.startDate ?? DateTime.now().add(const Duration(days: 7));
   }
 
+  /// Giải phóng bộ nhớ của tất cả TextEditingController khi đóng màn hình.
   @override
   void dispose() {
     _titleController.dispose();
@@ -48,6 +58,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
     super.dispose();
   }
 
+  /// Mở hộp thoại chọn ngày (DatePicker) và cập nhật [_selectedDate] khi người dùng xác nhận.
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -62,7 +73,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
     }
   }
 
+  /// Kiểm tra hợp lệ Form và lưu chuyến đi (thêm mới hoặc cập nhật) thông qua [TripProvider].
   Future<void> _saveTrip() async {
+    // Dừng lại nếu dữ liệu nhập chưa hợp lệ
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
@@ -70,14 +83,17 @@ class _TripFormScreenState extends State<TripFormScreen> {
     try {
       final title = _titleController.text.trim();
       final destination = _destinationController.text.trim();
+      // Loại bỏ ký tự không phải số trước khi chuyển đổi chi phí sang kiểu double
       final budget = double.tryParse(_budgetController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0.0;
       final itinerary = _itineraryController.text.trim();
+      // Dùng ảnh bìa mặc định nếu người dùng không chọn ảnh
       final cover = _coverImageController.text.trim().isNotEmpty
           ? _coverImageController.text.trim()
           : 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80';
 
       final provider = context.read<TripProvider>();
 
+      // Phân nhánh: cập nhật chuyến đi hiện có hoặc thêm chuyến đi mới vào SQLite
       if (widget.tripToEdit != null) {
         final updated = widget.tripToEdit!.copyWith(
           title: title,
@@ -109,6 +125,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
             backgroundColor: Colors.green,
           ),
         );
+        // Quay lại màn hình trước đó sau khi lưu thành công
         Navigator.pop(context);
       }
     } catch (e) {
@@ -122,6 +139,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
     }
   }
 
+  /// Xây dựng giao diện biểu mẫu nhập thông tin chuyến đi (tên, địa điểm, ngày, chi phí, ảnh bìa, lịch trình).
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.tripToEdit != null;

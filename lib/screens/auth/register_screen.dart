@@ -3,6 +3,8 @@ import '../../services/auth_service.dart';
 import '../main_navigation_screen.dart';
 import 'login_screen.dart';
 
+/// Màn hình đăng ký tài khoản du khách mới trên Firebase Auth.
+/// Sử dụng StatefulWidget để quản lý Form, các TextEditingController và trạng thái tải.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -10,16 +12,26 @@ class RegisterScreen extends StatefulWidget {
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
+/// State của [RegisterScreen], xử lý kiểm tra dữ liệu đầu vào và tạo tài khoản qua [AuthService].
 class _RegisterScreenState extends State<RegisterScreen> {
+  // Khóa toàn cục của Form phục vụ kiểm tra hợp lệ (validation)
   final _formKey = GlobalKey<FormState>();
+  // Controller quản lý ô nhập họ tên hiển thị
   final _nameCtrl = TextEditingController();
+  // Controller quản lý ô nhập email
   final _emailCtrl = TextEditingController();
+  // Controller quản lý ô nhập thành phố cư trú (mặc định là 'Hà Nội')
   final _cityCtrl = TextEditingController(text: 'Hà Nội');
+  // Controller quản lý ô nhập mật khẩu
   final _passwordCtrl = TextEditingController();
+  // Dịch vụ xác thực Firebase Auth
   final _authService = AuthService();
+  // Cờ đánh dấu đang gửi yêu cầu đăng ký
   bool _isLoading = false;
+  // Cờ điều khiển ẩn/hiện mật khẩu
   bool _obscurePassword = true;
 
+  /// Giải phóng tất cả TextEditingController để tránh rò rỉ bộ nhớ.
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -29,7 +41,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  /// Kiểm tra hợp lệ Form và gọi [AuthService.createUserWithEmailAndPassword] để đăng ký tài khoản mới.
   Future<void> _handleRegister() async {
+    // Ngừng xử lý nếu có trường nhập không hợp lệ
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
 
@@ -47,6 +61,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             backgroundColor: Colors.teal,
           ),
         );
+        // Quay về màn hình đầu tiên nếu có thể pop, ngược lại chuyển hẳn sang MainNavigationScreen
         if (Navigator.canPop(context)) {
           Navigator.popUntil(context, (route) => route.isFirst);
         } else {
@@ -57,6 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
       }
     } catch (e) {
+      // Thông báo lỗi khi tạo tài khoản thất bại
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi đăng ký: $e'), backgroundColor: Colors.red),
@@ -67,11 +83,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  /// Xây dựng giao diện đăng ký gồm tiêu đề, Form các thông tin cá nhân và nút điều hướng sang đăng nhập.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Đăng ký Tài khoản mới')),
       body: Center(
+        // SingleChildScrollView tránh tràn màn hình khi mở bàn phím
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
@@ -79,6 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Phần đầu trang: biểu tượng thêm người dùng và lời chào
                 const Icon(Icons.person_add_alt_1, size: 60, color: Colors.teal),
                 const SizedBox(height: 12),
                 const Text(
@@ -88,7 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Họ và tên
+                // Ô nhập Họ và tên (bắt buộc không được để trống)
                 TextFormField(
                   controller: _nameCtrl,
                   decoration: const InputDecoration(
@@ -99,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Thành phố
+                // Ô nhập Thành phố của bạn (không bắt buộc validation)
                 TextFormField(
                   controller: _cityCtrl,
                   decoration: const InputDecoration(
@@ -109,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Email
+                // Ô nhập Email kèm kiểm tra định dạng chứa ký tự '@'
                 TextFormField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
@@ -125,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Password
+                // Ô nhập Mật khẩu có nút ẩn/hiện và kiểm tra tối thiểu 6 ký tự
                 TextFormField(
                   controller: _passwordCtrl,
                   obscureText: _obscurePassword,
@@ -144,6 +163,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
 
+                // Nút hoàn tất đăng ký, hiển thị loading khi đang xử lý
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleRegister,
                   child: _isLoading
@@ -152,6 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 14),
 
+                // Nút chuyển sang màn hình Đăng nhập nếu người dùng đã có tài khoản
                 TextButton(
                   onPressed: () {
                     Navigator.pushReplacement(

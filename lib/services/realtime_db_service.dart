@@ -76,6 +76,7 @@ class RealtimeDbService {
   }
 
   /// Luồng danh sách bài viết thời gian thực (async* / yield)
+  /// Đẩy ngay danh sách hiện có rồi tự động phát lại mỗi khi có bài mới, like hoặc bình luận
   Stream<List<CommunityPost>> watchPostsStream() async* {
     yield _posts;
     await for (final updated in _postsController.stream) {
@@ -91,12 +92,14 @@ class RealtimeDbService {
     }
   }
 
+  /// Đăng bài viết mới: cập nhật danh sách cục bộ ngay lập tức và đồng bộ PUT lên Firebase RTDB
   Future<void> addPost(CommunityPost post) async {
     _posts.insert(0, post);
     await _saveLocalAndNotify();
     await _putFirebase('/posts/${post.id}.json', post.toMap());
   }
 
+  /// Thêm bình luận mới vào bài viết theo postId và đẩy mảng comments lên Firebase RTDB
   Future<void> addComment(String postId, PostComment comment) async {
     final index = _posts.indexWhere((p) => p.id == postId);
     if (index == -1) return;
@@ -110,6 +113,7 @@ class RealtimeDbService {
     );
   }
 
+  /// Tăng lượt thích của bài viết và đồng bộ trường likes lên Firebase RTDB
   Future<void> toggleLike(String postId) async {
     final index = _posts.indexWhere((p) => p.id == postId);
     if (index == -1) return;
@@ -120,6 +124,7 @@ class RealtimeDbService {
     await _putFirebase('/posts/$postId/likes.json', newLikes);
   }
 
+  /// Phát danh sách bài viết mới vào Stream cho StreamBuilder vẽ lại và lưu cache cục bộ
   Future<void> _saveLocalAndNotify() async {
     _postsController.add(_posts);
     try {
@@ -128,6 +133,7 @@ class RealtimeDbService {
     } catch (_) {}
   }
 
+  /// Gửi yêu cầu HTTP PUT ghi đè dữ liệu JSON lên node chỉ định của Firebase RTDB
   Future<void> _putFirebase(String path, Object data) async {
     try {
       await http.put(

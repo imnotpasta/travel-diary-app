@@ -19,6 +19,7 @@ class AuthService {
   static const _defaultAvatar =
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80';
 
+  // Stream broadcast phát tín hiệu mỗi khi đăng nhập, đăng xuất hoặc cập nhật hồ sơ
   final _authStateController = StreamController<AppUser?>.broadcast();
   AppUser? _currentUser;
 
@@ -39,6 +40,7 @@ class AuthService {
     );
   }
 
+  /// Đọc phiên đăng nhập đã lưu từ SharedPreferences khi mở ứng dụng
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -152,6 +154,7 @@ class AuthService {
     return _currentUser!;
   }
 
+  /// Cập nhật thông tin hồ sơ cá nhân của user đang đăng nhập và đồng bộ lên Firebase
   Future<void> updateProfile({
     String? displayName,
     String? bio,
@@ -169,6 +172,7 @@ class AuthService {
     _authStateController.add(_currentUser);
   }
 
+  /// Lưu hồ sơ xuống SharedPreferences (giữ phiên offline) và PUT lên /users/{uid}.json
   Future<void> _saveUserProfile(AppUser user) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -184,6 +188,7 @@ class AuthService {
     } catch (_) {}
   }
 
+  /// Lấy hồ sơ user: ưu tiên bộ nhớ đệm cục bộ, nếu chưa có thì tải GET từ Firebase RTDB
   Future<AppUser?> _fetchUserProfile(String uid, String email) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -202,6 +207,7 @@ class AuthService {
     return null;
   }
 
+  /// Đăng xuất: xóa phiên trong SharedPreferences và phát null vào Stream để quay về LoginScreen
   Future<void> signOut() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);

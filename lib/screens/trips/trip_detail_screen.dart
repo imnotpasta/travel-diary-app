@@ -8,7 +8,10 @@ import '../../widgets/image_picker_widget.dart';
 import '../weather/weather_screen.dart';
 import 'trip_form_screen.dart';
 
+/// Màn hình Chi tiết Chuyến đi, hiển thị thông tin lịch trình, nút xem thời tiết và album ảnh kỷ niệm (SQLite).
+/// Sử dụng StatefulWidget để kích hoạt cập nhật lại danh sách ảnh kỷ niệm sau khi thêm hoặc xóa.
 class TripDetailScreen extends StatefulWidget {
+  /// ID của chuyến đi cần hiển thị chi tiết.
   final int tripId;
   const TripDetailScreen({super.key, required this.tripId});
 
@@ -16,8 +19,10 @@ class TripDetailScreen extends StatefulWidget {
   State<TripDetailScreen> createState() => _TripDetailScreenState();
 }
 
+/// State của [TripDetailScreen], quản lý hộp thoại thêm ảnh kỷ niệm và hiển thị dữ liệu từ [TripProvider].
 class _TripDetailScreenState extends State<TripDetailScreen> {
 
+  /// Hiển thị hộp thoại (AlertDialog) cho phép người dùng thêm ảnh kỷ niệm mới vào chuyến đi hiện tại.
   void _showAddMemoryDialog(BuildContext context, int tripId) {
     final captionCtrl = TextEditingController();
     final locationCtrl = TextEditingController();
@@ -26,6 +31,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
     showDialog(
       context: context,
+      // StatefulBuilder giúp cập nhật số sao đánh giá ngay trong Dialog mà không cần rebuild toàn màn hình
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Thêm kỷ niệm ảnh mới'),
@@ -33,6 +39,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Widget chọn ảnh kỷ niệm
                 ImagePickerWidget(
                   label: 'Ảnh kỷ niệm',
                   initialImage: imagePath,
@@ -49,6 +56,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   decoration: const InputDecoration(labelText: 'Địa điểm chụp'),
                 ),
                 const SizedBox(height: 12),
+                // Hàng chọn đánh giá 1-5 sao bằng các IconButton
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -71,6 +79,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
+            // Lưu ảnh kỷ niệm vào SQLite thông qua TripProvider và làm mới màn hình
             ElevatedButton(
               onPressed: () async {
                 if (imagePath.trim().isEmpty) return;
@@ -96,11 +105,14 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
   }
 
+  /// Xây dựng giao diện chi tiết chuyến đi gồm ảnh bìa, thẻ thông tin, lịch trình và danh sách ảnh kỷ niệm.
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe TripProvider để lấy thông tin mới nhất của chuyến đi (kể cả sau khi chỉnh sửa)
     final tripProvider = context.watch<TripProvider>();
     final trip = tripProvider.trips.where((t) => t.id == widget.tripId).firstOrNull;
 
+    // Xử lý trường hợp chuyến đi không tồn tại hoặc vừa bị xóa
     if (trip == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Chi tiết chuyến đi')),
@@ -112,6 +124,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       appBar: AppBar(
         title: Text(trip.title),
         actions: [
+          // Nút mở màn hình TripFormScreen để chỉnh sửa thông tin chuyến đi
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () => Navigator.push(
@@ -126,6 +139,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Ảnh bìa chuyến đi (nếu có)
             if (trip.coverImage != null && trip.coverImage!.isNotEmpty)
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
@@ -136,6 +150,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 ),
               ),
             const SizedBox(height: 14),
+            // Thẻ thông tin tổng quan: Địa điểm, Ngày khởi hành và Dự trù chi phí
             Card(
               child: Column(
                 children: [
@@ -160,6 +175,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            // Nút điều hướng sang WeatherScreen với tên thành phố được điền sẵn
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -172,6 +188,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               ),
             ),
             const SizedBox(height: 18),
+            // Phần Lịch trình chi tiết
             const Text('Lịch trình chi tiết', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Card(
@@ -181,6 +198,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               ),
             ),
             const SizedBox(height: 18),
+            // Tiêu đề khu vực Album ảnh kỷ niệm và nút thêm ảnh
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -192,6 +210,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 ),
               ],
             ),
+            // FutureBuilder tải bất đồng bộ danh sách ảnh kỷ niệm của chuyến đi từ cơ sở dữ liệu SQLite
             FutureBuilder<List<TripMemory>>(
               future: tripProvider.getMemoriesForTrip(trip.id!),
               builder: (context, snapshot) {
@@ -203,6 +222,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                     child: Center(child: Text('Chưa có ảnh nào. Nhấn "Thêm ảnh" để lưu kỷ niệm!')),
                   );
                 }
+                // Danh sách ảnh kỷ niệm (tắt cuộn riêng để cuộn chung với SingleChildScrollView bên ngoài)
                 return ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -218,6 +238,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                         ),
                         title: Text(mem.caption, style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text('${mem.location} • ⭐ ${mem.rating.toStringAsFixed(1)}'),
+                        // Nút xóa kỷ niệm ảnh khỏi SQLite và cập nhật lại UI
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline, color: Colors.red),
                           onPressed: () async {

@@ -13,10 +13,13 @@ import 'screens/weather/weather_screen.dart';
 import 'utils/app_theme.dart';
 
 void main() async {
+  // Đảm bảo Flutter binding sẵn sàng trước khi gọi plugin bất đồng bộ (SharedPreferences)
   WidgetsFlutterBinding.ensureInitialized();
+  // Đọc phiên đăng nhập đã lưu cục bộ (nếu chưa đăng nhập sẽ trả về null)
   await AuthService().init();
 
   runApp(
+    // MultiProvider chia sẻ ThemeProvider (Sáng/Tối) và TripProvider (SQLite) cho toàn ứng dụng
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -32,6 +35,7 @@ class TravelDiaryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe thay đổi ThemeMode để tự động vẽ lại giao diện Sáng / Tối
     final themeProvider = context.watch<ThemeProvider>();
 
     return MaterialApp(
@@ -40,6 +44,7 @@ class TravelDiaryApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
+      // AuthGate: lắng nghe luồng authStateChanges để tự động chuyển giữa Login và Màn hình chính
       home: StreamBuilder<AppUser?>(
         stream: AuthService().authStateChanges,
         initialData: AuthService().currentUser,
@@ -48,6 +53,7 @@ class TravelDiaryApp extends StatelessWidget {
           if (snapshot.data == null) {
             return const LoginScreen();
           }
+          // Đã đăng nhập -> vào màn hình chính 5 tab
           return const MainNavigationScreen();
         },
       ),

@@ -6,11 +6,19 @@ import 'app_image.dart';
 /// Widget chọn ảnh trực tiếp từ Thư viện máy hoặc Chụp ảnh từ Camera
 /// Hỗ trợ nén ảnh và chuyển thành Base64 Data URI để đồng bộ Cloud hoặc lưu máy.
 class ImagePickerWidget extends StatefulWidget {
+  /// Đường dẫn ảnh ban đầu (nếu đang chỉnh sửa dữ liệu có sẵn).
   final String? initialImage;
+
+  /// Callback trả về đường dẫn ảnh mới (file path, URL hoặc Base64 Data URI) sau khi chọn.
   final ValueChanged<String> onImageSelected;
+
+  /// Nhãn tiêu đề hiển thị phía trên khung chọn ảnh.
   final String label;
+
+  /// Nếu `true`, ảnh được chọn sẽ mã hóa sang Base64 Data URI để lưu lên Cloud/Firestore.
   final bool convertToBase64ForCloud;
 
+  /// Khởi tạo widget [ImagePickerWidget].
   const ImagePickerWidget({
     super.key,
     this.initialImage,
@@ -23,9 +31,15 @@ class ImagePickerWidget extends StatefulWidget {
   State<ImagePickerWidget> createState() => _ImagePickerWidgetState();
 }
 
+/// State quản lý quá trình chọn ảnh, xem trước và nhập URL cho [ImagePickerWidget].
 class _ImagePickerWidgetState extends State<ImagePickerWidget> {
+  /// Đối tượng plugin dùng để mở thư viện ảnh hoặc camera thiết bị.
   final ImagePicker _picker = ImagePicker();
+
+  /// Đường dẫn ảnh hiện đang hiển thị trong khung xem trước.
   String _currentImage = '';
+
+  /// Cờ báo hiệu đang xử lý đọc/nén ảnh.
   bool _isLoading = false;
 
   @override
@@ -34,9 +48,11 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     _currentImage = widget.initialImage ?? '';
   }
 
+  /// Mở bộ chọn ảnh theo nguồn [source] (Thư viện hoặc Camera), nén ảnh và cập nhật kết quả.
   Future<void> _pickImage(ImageSource source) async {
     try {
       setState(() => _isLoading = true);
+      // Giới hạn kích thước tối đa 1024x1024 và chất lượng 75% để giảm dung lượng lưu trữ
       final XFile? file = await _picker.pickImage(
         source: source,
         maxWidth: 1024,
@@ -46,6 +62,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
 
       if (file != null) {
         String finalPath = file.path;
+        // Khi cần đồng bộ lên Cloud (hoặc chạy Web), chuyển bytes ảnh sang Base64 Data URI
         if (widget.convertToBase64ForCloud) {
           final bytes = await file.readAsBytes();
           final base64String = base64Encode(bytes);
@@ -68,7 +85,9 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     }
   }
 
+  /// Hiển thị hộp thoại cho phép người dùng dán trực tiếp đường dẫn URL ảnh từ Internet.
   void _showUrlInputDialog() {
+    // Điền sẵn URL hiện tại nếu ảnh trước đó là một đường dẫn http/https
     final urlCtrl = TextEditingController(text: _currentImage.startsWith('http') ? _currentImage : '');
     showDialog(
       context: context,
@@ -105,6 +124,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Hàng tiêu đề và nút mở dialog dán link URL
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -139,6 +159,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
                         fit: StackFit.expand,
                         children: [
                           AppImage(imagePath: _currentImage, fit: BoxFit.cover),
+                          // Nút xóa ảnh đang chọn ở góc trên bên phải
                           Positioned(
                             top: 8,
                             right: 8,

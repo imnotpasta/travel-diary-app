@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 
+/// Cấu hình bảng màu và bộ giao diện Material 3 (Sáng & Tối) thống nhất cho toàn ứng dụng.
 class AppTheme {
-  // Brand colors
+  // Màu thương hiệu chủ đạo (Brand colors)
+  /// Màu chủ đạo xanh ngọc (Teal cyan).
   static const primaryColor = Color(0xFF0D9488); // Teal cyan
+
+  /// Màu phụ cam hoàng hôn (Sunset orange).
   static const secondaryColor = Color(0xFFF97316); // Sunset orange
+
+  /// Màu nhấn chàm (Indigo).
   static const accentColor = Color(0xFF6366F1); // Indigo
 
+  /// Cấu hình giao diện chế độ Sáng (Light Mode) chuẩn Material 3.
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
+    // Tạo bảng màu từ màu hạt giống primaryColor kết hợp các màu thương hiệu
     colorScheme: ColorScheme.fromSeed(
       seedColor: primaryColor,
       brightness: Brightness.light,
@@ -28,12 +36,14 @@ class AppTheme {
         color: Color(0xFF0F172A),
       ),
     ),
+    // Bo góc 16px và đổ bóng nhẹ cho các thẻ Card
     cardTheme: CardThemeData(
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.06),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
     ),
+    // Style ô nhập liệu bo góc 12px, nền xám nhạt và viền nổi bật khi focus
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: const Color(0xFFF1F5F9),
@@ -63,9 +73,11 @@ class AppTheme {
     ),
   );
 
+  /// Cấu hình giao diện chế độ Tối (Dark Mode) chuẩn Material 3 với tông màu dịu mắt.
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    // Sử dụng tông sáng hơn cho primary/secondary trên nền tối để đảm bảo độ tương phản
     colorScheme: ColorScheme.fromSeed(
       seedColor: primaryColor,
       brightness: Brightness.dark,

@@ -1,14 +1,33 @@
+/// Model đại diện cho thông tin thời tiết hiện tại và gợi ý trang phục tại điểm đến.
 class WeatherModel {
+  /// Tên thành phố hoặc địa điểm du lịch.
   final String cityName;
+
+  /// Nhiệt độ hiện tại (°C).
   final double temperature;
+
+  /// Nhiệt độ cảm nhận thực tế (°C).
   final double feelsLike;
+
+  /// Độ ẩm không khí (%).
   final int humidity;
+
+  /// Tốc độ gió (km/h hoặc m/s tùy nguồn API).
   final double windSpeed;
+
+  /// Mô tả chi tiết tình trạng thời tiết bằng tiếng Việt.
   final String description;
+
+  /// Mã icon thời tiết chuẩn OpenWeatherMap (ví dụ: '01d', '10d').
   final String icon;
+
+  /// Trạng thái thời tiết tổng quát (ví dụ: 'Clear', 'Clouds', 'Rain').
   final String condition;
+
+  /// Gợi ý trang phục phù hợp dựa trên nhiệt độ và trạng thái thời tiết.
   final String outfitSuggestion;
 
+  /// Khởi tạo đối tượng [WeatherModel].
   WeatherModel({
     required this.cityName,
     required this.temperature,
@@ -21,7 +40,9 @@ class WeatherModel {
     required this.outfitSuggestion,
   });
 
+  /// Tạo [WeatherModel] từ dữ liệu JSON trả về bởi API Open-Meteo.
   factory WeatherModel.fromOpenMeteoJson(String cityName, Map<String, dynamic> json) {
+    // Lấy block 'current' chứa các chỉ số thời tiết hiện tại
     final current = json['current'] as Map<String, dynamic>? ?? {};
     final temp = (current['temperature_2m'] as num?)?.toDouble() ?? 25.0;
     final feels = (current['apparent_temperature'] as num?)?.toDouble() ?? temp;
@@ -29,6 +50,7 @@ class WeatherModel {
     final wind = (current['wind_speed_10m'] as num?)?.toDouble() ?? 10.0;
     final weatherCode = (current['weather_code'] as num?)?.toInt() ?? 0;
 
+    // Ánh xạ mã WMO weather_code sang mô tả, icon và trạng thái chuẩn
     final conditionData = _mapWeatherCode(weatherCode);
 
     return WeatherModel(
@@ -44,15 +66,19 @@ class WeatherModel {
     );
   }
 
+  /// Tạo [WeatherModel] từ dữ liệu JSON trả về bởi API OpenWeatherMap.
   factory WeatherModel.fromOpenWeatherMapJson(Map<String, dynamic> json) {
     final name = json['name'] as String? ?? 'Điểm đến';
+    // Đọc các chỉ số nhiệt độ và độ ẩm từ object 'main'
     final main = json['main'] as Map<String, dynamic>? ?? {};
     final temp = (main['temp'] as num?)?.toDouble() ?? 25.0;
     final feels = (main['feels_like'] as num?)?.toDouble() ?? temp;
     final humid = (main['humidity'] as num?)?.toInt() ?? 60;
+    // Đọc tốc độ gió từ object 'wind'
     final windData = json['wind'] as Map<String, dynamic>? ?? {};
     final wind = (windData['speed'] as num?)?.toDouble() ?? 5.0;
     
+    // Lấy phần tử đầu tiên trong mảng 'weather' để xác định mô tả và icon
     final weatherList = json['weather'] as List<dynamic>? ?? [];
     final firstWeather = weatherList.isNotEmpty ? weatherList[0] as Map<String, dynamic> : {};
     final desc = firstWeather['description'] as String? ?? 'Nhiều mây';
@@ -72,6 +98,7 @@ class WeatherModel {
     );
   }
 
+  /// Ánh xạ mã thời tiết WMO ([code]) từ Open-Meteo sang mô tả tiếng Việt, icon và condition.
   static Map<String, String> _mapWeatherCode(int code) {
     if (code == 0) {
       return {'desc': 'Trời quang đãng, nắng đẹp', 'icon': '01d', 'condition': 'Clear'};
@@ -90,6 +117,7 @@ class WeatherModel {
     }
   }
 
+  /// Sinh chuỗi gợi ý trang phục dựa vào ngưỡng nhiệt độ ([temp]) và điều kiện mưa ([condition]).
   static String _generateOutfitSuggestion(double temp, String condition) {
     final buffer = StringBuffer();
     if (temp >= 32) {
@@ -102,6 +130,7 @@ class WeatherModel {
       buffer.write('Thời tiết khá lạnh: Chuẩn bị áo khoác dày / áo phao, khăn quàng, găng tay giữ ấm cơ thể.');
     }
 
+    // Bổ sung lưu ý mang đồ đi mưa nếu thời tiết có mưa
     if (condition.toLowerCase().contains('rain') || condition.toLowerCase().contains('mưa')) {
       buffer.write(' Lưu ý: Mang theo ô (dù), áo mưa tiện lợi và bọc giày chống nước.');
     }
