@@ -158,6 +158,15 @@ travel_diary_app/
 ---
 
 ## 👨‍💻 Tác giả
-- **Đề tài:** Ứng dụng Quản lý Album Ảnh Du lịch & Nhật ký Chuyến đi
-- **Học phần:** Lập trình Thiết bị Di động (Mobile App Development with Flutter)
-- **Giảng viên hướng dẫn:** Bộ môn Công nghệ Phần mềm
+- **Đề tài:** Đề tài 10 — Travel Diary & Photo Memories (Ứng dụng Quản lý Album Ảnh Du lịch & Nhật ký Chuyến đi)
+- **Học phần:** Lập trình Ứng dụng cho Mobile
+- **Giảng viên hướng dẫn:** Đoàn Nhựt Trường
+- **Nhóm thực hiện:** Nhóm 2 (Lớp 17DCNTT1)
+
+| STT | Họ và tên | MSSV |
+| :---: | :--- | :---: |
+| 1 | Trần Trung Hiếu | `237480201041` |
+| 2 | Hồ Quang Huy | `237480201043` |
+| 3 | Ngô Minh Lợi | `237480201052` |
+| 4 | Trịnh Hoàng Nam | `237480201054` |
+| 5 | Trương Hoàng Quý | `237480201063` |
