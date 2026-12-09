@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
-import '../../providers/theme_provider.dart';
 import '../../providers/trip_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_image.dart';
@@ -80,7 +79,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
     final tripProvider = context.watch<TripProvider>();
 
     return Scaffold(
@@ -199,36 +197,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Cài đặt giao diện Dark / Light Mode (Tiêu chí 1: Hỗ trợ Dark/Light Theme)
                 Card(
                   child: Column(
                     children: [
-                      SwitchListTile(
-                        secondary: Icon(
-                          themeProvider.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                          color: Colors.amber,
-                        ),
-                        title: const Text('Giao diện Tối (Dark Theme)'),
-                        subtitle: Text(
-                          themeProvider.isDarkMode ? 'Đang bật Dark Mode' : 'Đang bật Light Mode',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        value: themeProvider.isDarkMode,
-                        onChanged: (val) => themeProvider.toggleTheme(val),
-                      ),
-                      const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.edit_outlined, color: Colors.teal),
                         title: const Text('Chỉnh sửa thông tin cá nhân'),
                         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                         onTap: () => _showEditProfileDialog(user),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.verified_user_outlined, color: Colors.green),
-                        title: const Text('Trạng thái xác thực Firebase'),
-                        subtitle: const Text('Đã xác thực & duy trì phiên authStateChanges()', style: TextStyle(fontSize: 11)),
-                        trailing: const Icon(Icons.check_circle, color: Colors.green, size: 18),
                       ),
                       const Divider(height: 1),
                       ListTile(

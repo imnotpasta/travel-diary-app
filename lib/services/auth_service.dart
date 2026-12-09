@@ -56,7 +56,7 @@ class AuthService {
   }
 
   /// Gửi yêu cầu xác thực tới Firebase Identity Toolkit API
-  Future<Map<String, dynamic>?> _firebaseAuthPost(
+  Future<Map<String, dynamic>> _firebaseAuthPost(
     String endpoint,
     String email,
     String password,
@@ -73,8 +73,34 @@ class AuthService {
             'returnSecureToken': true,
           }),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(const Duration(seconds: 15));
     return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  String _mapAuthError(String errCode) {
+    if (errCode.contains('EMAIL_EXISTS')) {
+      return 'Email này đã được sử dụng bởi một tài khoản khác!';
+    }
+    if (errCode.contains('EMAIL_NOT_FOUND')) {
+      return 'Tài khoản email này chưa được đăng ký!';
+    }
+    if (errCode.contains('INVALID_PASSWORD') ||
+        errCode.contains('INVALID_LOGIN_CREDENTIALS')) {
+      return 'Email hoặc mật khẩu không chính xác!';
+    }
+    if (errCode.contains('INVALID_EMAIL')) {
+      return 'Địa chỉ email không đúng định dạng!';
+    }
+    if (errCode.contains('WEAK_PASSWORD')) {
+      return 'Mật khẩu quá yếu, vui lòng nhập tối thiểu 6 ký tự!';
+    }
+    if (errCode.contains('USER_DISABLED')) {
+      return 'Tài khoản này đã bị vô hiệu hóa!';
+    }
+    if (errCode.contains('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+      return 'Thao tác quá nhiều lần, vui lòng thử lại sau ít phút!';
+    }
+    return 'Xác thực Firebase thất bại ($errCode). Vui lòng thử lại!';
   }
 
   /// Đăng nhập bằng Email & Mật khẩu (Firebase Auth)
@@ -87,25 +113,13 @@ class AuthService {
       throw Exception('Mật khẩu phải có ít nhất 6 ký tự!');
     }
 
-    String uid = 'user_${cleanEmail.hashCode.abs()}';
-    try {
-      final data = await _firebaseAuthPost('signInWithPassword', cleanEmail, password);
-      if (data != null && data.containsKey('localId')) {
-        uid = data['localId'] as String;
-      } else {
-        final err = data?['error']?['message']?.toString() ?? '';
-        if (err.contains('EMAIL_NOT_FOUND')) {
-          throw Exception('Tài khoản email này chưa được đăng ký!');
-        } else if (err.contains('INVALID_PASSWORD') || err.contains('INVALID_LOGIN_CREDENTIALS')) {
-          throw Exception('Mật khẩu không chính xác!');
-        }
-      }
-    } catch (e) {
-      if (e.toString().contains('chưa được đăng ký') || e.toString().contains('không chính xác')) {
-        rethrow;
-      }
+    final data = await _firebaseAuthPost('signInWithPassword', cleanEmail, password);
+    if (!data.containsKey('localId')) {
+      final err = data['error']?['message']?.toString() ?? 'UNKNOWN_ERROR';
+      throw Exception(_mapAuthError(err));
     }
 
+    final uid = data['localId'] as String;
     final savedProfile = await _fetchUserProfile(uid, cleanEmail);
     _currentUser = savedProfile ?? _buildDefaultUser(uid, cleanEmail);
     await _saveUserProfile(_currentUser!);
@@ -125,21 +139,13 @@ class AuthService {
       throw Exception('Mật khẩu tối thiểu 6 ký tự để đảm bảo bảo mật!');
     }
 
-    String uid = 'uid_${DateTime.now().millisecondsSinceEpoch}';
-    try {
-      final data = await _firebaseAuthPost('signUp', cleanEmail, password);
-      if (data != null && data.containsKey('localId')) {
-        uid = data['localId'] as String;
-      } else {
-        final err = data?['error']?['message']?.toString() ?? '';
-        if (err.contains('EMAIL_EXISTS')) {
-          throw Exception('Email này đã được sử dụng bởi một tài khoản khác!');
-        }
-      }
-    } catch (e) {
-      if (e.toString().contains('đã được sử dụng')) rethrow;
+    final data = await _firebaseAuthPost('signUp', cleanEmail, password);
+    if (!data.containsKey('localId')) {
+      final err = data['error']?['message']?.toString() ?? 'UNKNOWN_ERROR';
+      throw Exception(_mapAuthError(err));
     }
 
+    final uid = data['localId'] as String;
     _currentUser = _buildDefaultUser(uid, cleanEmail, name: displayName, city: homeCity);
     await _saveUserProfile(_currentUser!);
     _authStateController.add(_currentUser);

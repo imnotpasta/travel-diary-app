@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/memory.dart';
-import '../../models/trip.dart';
 import '../../providers/trip_provider.dart';
-import '../../services/weather_api_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/image_picker_widget.dart';
@@ -19,8 +17,6 @@ class TripDetailScreen extends StatefulWidget {
 }
 
 class _TripDetailScreenState extends State<TripDetailScreen> {
-  final _weatherApi = WeatherApiService();
-  bool _isSyncing = false;
 
   void _showAddMemoryDialog(BuildContext context, int tripId) {
     final captionCtrl = TextEditingController();
@@ -100,41 +96,6 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
   }
 
-  Future<void> _handlePostBackup(Trip trip) async {
-    setState(() => _isSyncing = true);
-    try {
-      final res = await _weatherApi.postTripBackupToServer(
-        tripTitle: trip.title,
-        destination: trip.destination,
-        budget: trip.budget,
-        travelerEmail: 'user@traveldiary.com',
-      );
-      if (!mounted) return;
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.cloud_done, color: Colors.green, size: 48),
-          title: const Text('REST API POST Thành công!'),
-          content: Text(
-            '${res['serverMessage']}\n\n'
-            '• Server: reqres.in (HTTP 201 Created)\n'
-            '• Server ID: ${res['data']['id'] ?? 'auto'}\n'
-            '• Thời gian: ${res['data']['createdAt'] ?? ''}',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng'))],
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi HTTP POST: $e'), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSyncing = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final tripProvider = context.watch<TripProvider>();
@@ -199,29 +160,16 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => WeatherScreen(prefilledCity: trip.destination)),
-                    ),
-                    icon: const Icon(Icons.wb_sunny_outlined, color: Colors.amber),
-                    label: const Text('Xem Thời tiết'),
-                  ),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => WeatherScreen(prefilledCity: trip.destination)),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _isSyncing ? null : () => _handlePostBackup(trip),
-                    icon: _isSyncing
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.cloud_upload_outlined, color: Colors.blue),
-                    label: const Text('Sync HTTP POST'),
-                  ),
-                ),
-              ],
+                icon: const Icon(Icons.wb_sunny_outlined, color: Colors.amber),
+                label: const Text('Xem Thời tiết'),
+              ),
             ),
             const SizedBox(height: 18),
             const Text('Lịch trình chi tiết', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),

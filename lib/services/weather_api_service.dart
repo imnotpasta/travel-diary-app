@@ -94,43 +94,6 @@ class WeatherApiService {
     }
   }
 
-  /// 2. HTTP POST REQUEST:
-  /// Gửi dữ liệu hành trình / chi phí dự trù lên Server Backend (ReqRes.in hoặc MockAPI theo đề bài)
-  /// Giải mã JSON bằng jsonDecode()
-  Future<Map<String, dynamic>> postTripBackupToServer({
-    required String tripTitle,
-    required String destination,
-    required double budget,
-    required String travelerEmail,
-  }) async {
-    // Endpoint REST API backend gợi ý từ đề bài: reqres.in
-    final url = Uri.parse('https://reqres.in/api/users');
-    final payload = {
-      'name': tripTitle,
-      'job': 'Traveler - $destination',
-      'budget': budget,
-      'email': travelerEmail,
-      'syncTimestamp': DateTime.now().toIso8601String(),
-    };
-
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(payload),
-    ).timeout(const Duration(seconds: 10));
-
-    if (response.statusCode == 201 || response.statusCode == 200) {
-      final Map<String, dynamic> responseData = jsonDecode(response.body);
-      return {
-        'success': true,
-        'serverMessage': 'Đồng bộ hành trình lên REST API Backend thành công!',
-        'data': responseData,
-      };
-    } else {
-      throw Exception('Gửi POST request thất bại: Mã lỗi ${response.statusCode}');
-    }
-  }
-
   WeatherModel _generateOfflineMockWeather(String cityName) {
     return WeatherModel(
       cityName: cityName,

@@ -18,7 +18,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
 
   Future<WeatherModel>? _weatherFuture;
   String _currentQuery = 'Đà Lạt';
-  bool _isPosting = false;
 
   @override
   void initState() {
@@ -42,42 +41,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
       _currentQuery = _cityController.text.trim();
       _weatherFuture = _weatherApi.fetchWeatherByCity(_currentQuery);
     });
-  }
-
-  Future<void> _sendHttpPostDemo() async {
-    setState(() => _isPosting = true);
-    try {
-      final res = await _weatherApi.postTripBackupToServer(
-        tripTitle: 'Hành trình khám phá $_currentQuery',
-        destination: _currentQuery,
-        budget: 5000000.0,
-        travelerEmail: AuthService().currentUser?.email ?? 'user@traveldiary.com',
-      );
-      if (!mounted) return;
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.cloud_done, color: Colors.green, size: 48),
-          title: const Text('REST API POST (201 Created)'),
-          content: Text(
-            '${res['serverMessage']}\n\n'
-            'Name: ${res['data']['name']}\n'
-            'Job: ${res['data']['job']}\n'
-            'ID: ${res['data']['id']}\n'
-            'CreatedAt: ${res['data']['createdAt']}',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng'))],
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi HTTP POST: $e'), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isPosting = false);
-    }
   }
 
   @override
@@ -160,20 +123,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 if (snapshot.hasData) return _buildWeatherCard(context, snapshot.data!);
                 return const SizedBox();
               },
-            ),
-            const SizedBox(height: 18),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.http, color: Colors.teal, size: 32),
-                title: const Text('HTTP POST Backend Demo', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Gửi JSON lên reqres.in/api/users nhận mã 201 Created'),
-                trailing: ElevatedButton(
-                  onPressed: _isPosting ? null : _sendHttpPostDemo,
-                  child: _isPosting
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Gửi POST'),
-                ),
-              ),
             ),
           ],
         ),
